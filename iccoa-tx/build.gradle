@@ -1,0 +1,11 @@
+android { namespace 'app.ft' }
+android.defaultConfig.testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
+dependencies {
+    api project(':bridge-core')
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20250517'
+    androidTestImplementation project(':demo-source')
+    androidTestImplementation project(':carplay-rx')
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}

@@ -1,0 +1,116 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/debugPanel" android:layout_width="match_parent" android:layout_height="0dp"
+    android:layout_weight="1" android:fillViewport="true" android:clipToPadding="false"
+    android:paddingHorizontal="18dp" android:paddingBottom="22dp">
+    <LinearLayout style="@style/Stack">
+        <TextView style="@style/Body" android:paddingHorizontal="4dp" android:text="@string/introduction" />
+        <LinearLayout style="@style/Panel">
+            <TextView style="@style/Heading" android:text="@string/av" android:accessibilityHeading="true" />
+            <RadioGroup android:id="@+id/modes" style="@style/Row" android:orientation="horizontal" android:layout_marginTop="12dp">
+                <RadioButton android:id="@+id/calibrationMode" style="@style/SourceChoice"
+                    android:layout_marginEnd="6dp" android:text="@string/calibration_mode" />
+                <RadioButton android:id="@+id/replayMode" style="@style/SourceChoice"
+                    android:layout_marginEnd="4dp" android:text="@string/replay_mode" />
+                <RadioButton android:id="@+id/gridMode" style="@style/SourceChoice"
+                    android:layout_marginStart="4dp" android:text="@string/grid_mode" />
+            </RadioGroup>
+            <TextView android:id="@+id/explanation" style="@style/Body" android:layout_marginTop="10dp" />
+            <Button android:id="@+id/standby" style="@style/Link" android:layout_width="match_parent"
+                android:text="@string/return_standby" android:visibility="gone" />
+        </LinearLayout>
+        <LinearLayout style="@style/Panel">
+            <LinearLayout style="@style/Row">
+                <TextView style="@style/Flex" android:text="@string/audio_diagnostics" android:accessibilityHeading="true" />
+                <Button android:id="@+id/audioDetails" style="@style/Link" android:text="@string/audio_details" />
+            </LinearLayout>
+            <TextView android:id="@+id/audioSummary" style="@style/Body" android:textColor="#ECF6FF"
+                android:text="@string/audio_empty" />
+            <TextView android:id="@+id/audioNote" style="@style/Body" android:layout_marginTop="8dp" />
+            <TextView android:id="@+id/speakerCue" style="@style/Heading" android:layout_marginTop="10dp"
+                android:textColor="#54E3C5" android:visibility="gone" />
+            <Button android:id="@+id/chooseSweep" style="@style/Action" android:text="@string/choose_sweep"
+                android:visibility="gone" />
+            <Button android:id="@+id/playSweep" style="@style/Action" android:text="@string/play_sweep"
+                android:visibility="gone" />
+            <LinearLayout style="@style/Row" android:gravity="center">
+                <Button android:id="@+id/rateSweep" style="@style/Link" android:text="@string/rate_sweep"
+                    android:visibility="gone" />
+                <Button android:id="@+id/endSweep" style="@style/Link" android:text="@string/end_sweep"
+                    android:textColor="#FFCB83" android:visibility="gone" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/playbackPanel" style="@style/Stack" android:visibility="gone">
+                <LinearLayout style="@style/Row">
+                    <TextView style="@style/Flex" android:text="@string/playback_control"
+                        android:accessibilityHeading="true" />
+                    <Button android:id="@+id/trialControl" style="@style/Link" android:text="@string/request_pause"
+                        android:visibility="gone" />
+                </LinearLayout>
+                <TextView android:id="@+id/playbackStatus" style="@style/Body" android:textColor="#ECF6FF" />
+                <TextView android:id="@+id/controlTip" style="@style/Body" android:layout_marginTop="6dp"
+                    android:text="@string/control_tip" android:visibility="gone" />
+                <Button android:id="@+id/queryPlayback" style="@style/Link" android:layout_width="match_parent"
+                    android:text="@string/query_playback" android:visibility="gone" />
+                <TextView android:id="@+id/queryStatus" style="@style/Body" android:textColor="#ECF6FF"
+                    android:visibility="gone" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/phoneAudio" style="@style/Stack">
+                <Switch android:id="@+id/inputMode" style="@style/Setting" android:paddingHorizontal="0dp"
+                    android:text="@string/input_only" android:minHeight="52dp" />
+                <TextView android:id="@+id/inputHelp" style="@style/Body" android:text="@string/input_note" />
+                <Switch android:id="@+id/microphone" style="@style/Setting" android:paddingHorizontal="0dp"
+                    android:text="@string/mic_title" android:minHeight="52dp" />
+                <TextView style="@style/Body" android:text="@string/mic_help" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/touchPanel" style="@style/Panel" android:visibility="gone">
+            <LinearLayout style="@style/Row">
+                <TextView style="@style/Flex" android:text="@string/touches" />
+                <TextView android:id="@+id/score" style="@style/Heading" android:layout_width="wrap_content"
+                    android:textColor="#54E3C5" android:text="@string/score_idle" />
+            </LinearLayout>
+            <TextView android:id="@+id/gridHint" style="@style/Body" android:layout_marginTop="6dp" android:text="@string/grid_hint" />
+            <GridLayout android:id="@+id/grid" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:columnCount="3" android:rowCount="3" android:layout_marginTop="12dp" />
+            <TextView android:id="@+id/last" style="@style/Body" android:layout_marginTop="10dp" android:text="@string/waiting_touch" />
+            <TextView android:id="@+id/hidStats" style="@style/Body" android:layout_marginTop="4dp" android:visibility="gone" />
+            <Button android:id="@+id/reset" style="@style/Link" android:text="@string/reset" android:visibility="gone" />
+        </LinearLayout>
+        <LinearLayout style="@style/Panel">
+            <LinearLayout style="@style/Row">
+                <TextView style="@style/Flex" android:text="@string/stat_title" android:accessibilityHeading="true" />
+                <Button android:id="@+id/copy" style="@style/Link" android:text="@string/copy" />
+            </LinearLayout>
+            <TextView android:id="@+id/status" style="@style/Body" android:text="@string/idle" />
+            <TextView android:id="@+id/debugNotice" style="@style/Body" android:textColor="@color/warning"
+                android:visibility="gone" android:layout_marginTop="6dp" />
+            <TextView android:id="@+id/counters" style="@style/Body" android:textColor="#ECF6FF"
+                android:layout_marginTop="12dp" />
+            <TextView android:id="@+id/replayStats" style="@style/Body" android:layout_marginTop="4dp"
+                android:visibility="gone" />
+            <TextView android:id="@+id/liveStats" style="@style/Body" android:layout_marginTop="4dp"
+                android:visibility="gone" />
+            <TextView android:id="@+id/mixStats" style="@style/Body" android:layout_marginTop="4dp"
+                android:visibility="gone" />
+        </LinearLayout>
+        <LinearLayout style="@style/Panel">
+            <LinearLayout style="@style/Row">
+                <TextView style="@style/Flex" android:text="@string/car_usb_title" android:accessibilityHeading="true" />
+                <Button android:id="@+id/carUsb" style="@style/Link" android:text="@string/car_usb_start" />
+            </LinearLayout>
+            <TextView style="@style/Body" android:text="@string/car_usb_help" />
+            <TextView android:id="@+id/carUsbResult" style="@style/Body" android:visibility="gone"
+                android:layout_marginTop="10dp" android:textColor="#ECF6FF" />
+        </LinearLayout>
+        <LinearLayout style="@style/Panel">
+            <Button android:id="@+id/receiver" style="@style/Link" android:layout_width="match_parent"
+                android:gravity="center_vertical" android:drawableEnd="@drawable/ic_next" android:text="@string/preview_entry" />
+            <TextView style="@style/Body" android:text="@string/receiver_help" />
+            <Button android:id="@+id/forgetPhone" style="@style/Link" android:layout_width="match_parent"
+                android:gravity="center_vertical" android:layout_marginTop="10dp" android:text="@string/forget_phone" />
+            <TextView style="@style/Body" android:text="@string/phone_trust_help" />
+        </LinearLayout>
+        <TextView android:id="@+id/version" style="@style/Body" android:gravity="center"
+            android:layout_marginTop="20dp" android:textSize="13sp" />
+        <TextView style="@style/Body" android:gravity="center" android:textSize="12sp"
+            android:text="@string/credits" android:autoLink="web" android:textColorLink="@color/secondary" />
+    </LinearLayout>
+</ScrollView>

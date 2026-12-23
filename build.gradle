@@ -1,0 +1,19 @@
+plugins {
+    id 'com.android.application' version '8.13.1' apply false
+    id 'com.android.library' version '8.13.1' apply false
+    id 'org.jetbrains.kotlin.android' version '2.2.21' apply false
+}
+subprojects {
+    apply plugin: name == 'app' ? 'com.android.application' : 'com.android.library'
+    apply plugin: 'org.jetbrains.kotlin.android'
+    android {
+        compileSdk 36
+        // Use the same toolchain to build the decoder and strip the packaged native libraries.
+        ndkVersion '28.2.13676358'
+        defaultConfig { minSdk 29 }
+        compileOptions {
+            sourceCompatibility JavaVersion.VERSION_17
+            targetCompatibility JavaVersion.VERSION_17
+        }
+    }
+}

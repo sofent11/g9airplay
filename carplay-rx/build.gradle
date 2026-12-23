@@ -1,0 +1,26 @@
+android {
+    namespace 'dev.carbridge.rx'
+    defaultConfig {
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        externalNativeBuild { cmake { arguments '-DANDROID_STL=c++_static' } }
+    }
+    externalNativeBuild {
+        cmake {
+            path file('src/main/cpp/CMakeLists.txt')
+            version '3.22.1'
+        }
+    }
+    sourceSets {
+        main.java.srcDir 'src/diplay/java'
+    }
+}
+
+dependencies {
+    api project(':bridge-core')
+    implementation project(':audio-router')
+    implementation 'androidx.annotation:annotation:1.9.1'
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.79'
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}

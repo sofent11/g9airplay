@@ -1,0 +1,5 @@
+android { namespace 'dev.carbridge.audio' }
+dependencies {
+    implementation project(':bridge-core')
+    testImplementation 'junit:junit:4.13.2'
+}

@@ -1,0 +1,50 @@
+CarBridge G9 M3 through M6 • 2026-12-21
+
+This APK includes a selected Kotlin receiver from DiPlay, based on xcertplay by shilapi.
+DiPlay at https://github.com/shihabal3amri/DiPlay
+Revision bf1238ee49dde1f23dd0b8ced1f46893107095f8
+Original receiver at https://github.com/shilapi/xcertplay
+The upstream project credits LIVI (https://github.com/f-io/LIVI)
+and Showcase (https://github.com/amineross/showcase) for protocol research.
+GNU GPL version 3. See DiPlay-GPL-3.0.txt in this directory.
+
+The source tree contains the included subset under carplay-rx/src/diplay/java.
+CarBridge modifications on 2026-12-19
+* IphoneUsbHost.kt and UsbPermissionBroadcast.kt use a one-shot, app-scoped consent callback
+  and verify access with Android UsbManager for each USB device enumeration.
+* LocalMfiAuthenticationClient.kt loads local offline-mfi PKCS#8 + P-256 certificate pairs
+  provisioned via MfiAssetStore (compatible with WheelPlay and DiPlay) or Android KeyChain handles,
+  and exercises raw 64-byte ECDSA challenge signing locally.
+* LockdownTlsEngineFactory.kt uses a trust store limited to the paired device.
+* AirPlaySession.kt and AirPlayTouchSlots.kt share touch report generation with the local probe.
+* AirPlaySession.kt, ScreenStream.kt and AudioStream.kt omit touch and packet contents from logs.
+* CarPlayVpnService.kt scopes the wired tunnel to link-local IPv6 for this app, keeps IPv4
+  available to ICCOA and handles service revocation and per-session teardown.
+* The host and media adapter under dev.carbridge.rx use DiPlay's receivers with a local preview
+  or an ICCOA media sink. CarBridge mixes media and prompts in audio-router.
+  No DiPlay preview identity, firmware assets, head-unit UI or icons are included.
+
+CarBridge modifications on 2026-12-20
+* AudioStream.kt retains unrecognized audio format flags for playback diagnostics.
+* AirPlayConfig.kt, AirPlayInfoPlist.kt and AirPlaySession.kt negotiate wired buffered
+  media with the phone. CarPlayMediaEngine.kt, BufferedAudioStream.kt and ApapMusic.kt
+  handle type 103 APAP timing, packet formats and channel-music delivery.
+* The separate native audio decoder and its origin are listed in APAC-NOTICE.txt.
+* Iap2MfiAuthenticationClient.kt, Iap2WiredControlClient.kt and AirPlaySession.kt expose
+  typed progress and outcomes without including credentials, peer data or protocol payloads.
+* Iap2ControlDeadline.kt bounds the wait for initial CarPlay availability after authentication.
+* LocalMfiAuthenticationClient.kt uses the same signing path for the local credential check.
+
+CarBridge modifications on 2026-12-21
+* LockdownPairRecord.kt, LockdownCarKitClient.kt, TlsDuplexChannel.kt and
+  LockdownTlsEngineFactory.kt accept a minimal saved wired session identity.
+  LockdownCarKitClient distinguishes an invalid saved host from transient failures.
+* Added DiPlay CarPlayPlaybackStatus.kt and tests from the revision above. Reset
+  elapsed position and artwork transfer association when tracks change.
+
+* AirPlayHid.kt and AirPlaySession.kt write each media press and release as one
+  serialized pair and report whether both event-channel writes succeeded.
+
+M3 through M6 use GPL-3.0 for the integration. FT portions retain their Apache-2.0
+notices in assets/ft. Bouncy Castle retains the notice in BouncyCastle.txt.
+No warranty is provided. Keep corresponding source and these notices together with any copies.

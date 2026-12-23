@@ -1,0 +1,106 @@
+// CarBridge (2026-12-21): accept a session identity without retaining unused pairing material.
+// CarBridge (2026-12-19): scope USB TLS trust to the device certificate from this pair record.
+package com.shilapi.xcertplay.transport
+
+import com.shilapi.xcertplay.compat.Base64Compat
+import java.io.ByteArrayInputStream
+import java.nio.charset.StandardCharsets
+import java.security.GeneralSecurityException
+import java.security.KeyFactory
+import java.security.KeyStore
+import java.security.cert.CertificateFactory
+import java.security.cert.X509Certificate
+import java.security.spec.PKCS8EncodedKeySpec
+import javax.net.ssl.KeyManagerFactory
+import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLEngine
+import javax.net.ssl.TrustManagerFactory
+
+/**
+ * Builds an unstarted client TLS engine for the dedicated USB Lockdown channel.
+ *
+ * Only the paired iPhone certificate is trusted for this USB session.
+ * It must not be reused for internet or general-purpose TLS connections.
+ */
+object LockdownTlsEngineFactory {
+    @Throws(GeneralSecurityException::class)
+    fun create(pairRecord: LockdownSessionIdentity): SSLEngine {
+        val password = charArrayOf('l', 'o', 'c', 'k', 'd', 'o', 'w', 'n')
+        // Lockdown presents the root identity from the pair record for both the session and
+        // service TLS channels. HostCertificate is part of pairing, not this TLS identity.
+        val privateKeyPem = pairRecord.rootPrivateKeyPem
+        val certificatePem = pairRecord.rootCertificatePem
+        var privateKeyDer: ByteArray? = null
+        try {
+            privateKeyDer = decodePkcs8Pem(privateKeyPem)
+            val privateKey = KeyFactory.getInstance("RSA")
+                .generatePrivate(PKCS8EncodedKeySpec(privateKeyDer))
+            val certificate = CertificateFactory.getInstance("X.509")
+                .generateCertificate(ByteArrayInputStream(certificatePem)) as X509Certificate
+            val keyStore = KeyStore.getInstance(KeyStore.getDefaultType()).apply {
+                load(null, password)
+                setKeyEntry(KEY_ALIAS, privateKey, password, arrayOf(certificate))
+            }
+            val keyManagers = KeyManagerFactory.getInstance("PKIX").apply {
+                init(keyStore, password)
+            }.keyManagers
+            val context = SSLContext.getInstance("TLS").apply {
+                init(keyManagers, peerTrust(pairRecord).trustManagers, null)
+            }
+            return context.createSSLEngine(PEER_HOST, PEER_PORT).apply {
+                useClientMode = true
+                sslParameters = sslParameters.apply { endpointIdentificationAlgorithm = null }
+            }
+        } finally {
+            password.fill('\u0000')
+            privateKeyPem.fill(0)
+            certificatePem.fill(0)
+            privateKeyDer?.fill(0)
+        }
+    }
+
+    private fun decodePkcs8Pem(pem: ByteArray): ByteArray {
+        val begin = pem.indexOf(BEGIN_PRIVATE_KEY)
+        val end = pem.indexOf(END_PRIVATE_KEY, begin + BEGIN_PRIVATE_KEY.size)
+        if (begin < 0 || end < 0) throw GeneralSecurityException("Invalid PKCS#8 private key PEM")
+        val encoded = pem.copyOfRange(begin + BEGIN_PRIVATE_KEY.size, end)
+        return try {
+            Base64Compat.decodeMime(encoded)
+        } catch (error: IllegalArgumentException) {
+            throw GeneralSecurityException("Invalid PKCS#8 private key PEM", error)
+        } finally {
+            encoded.fill(0)
+        }
+    }
+
+    private fun ByteArray.indexOf(needle: ByteArray, startIndex: Int = 0): Int {
+        if (needle.isEmpty()) return startIndex.coerceIn(0, size)
+        for (offset in startIndex.coerceAtLeast(0)..size - needle.size) {
+            var matches = true
+            for (index in needle.indices) {
+                if (this[offset + index] != needle[index]) {
+                    matches = false
+                    break
+                }
+            }
+            if (matches) return offset
+        }
+        return -1
+    }
+
+    internal fun peerTrust(pairRecord: LockdownSessionIdentity): TrustManagerFactory {
+        val device = CertificateFactory.getInstance("X.509")
+            .generateCertificate(ByteArrayInputStream(pairRecord.deviceCertificatePem))
+        val store = KeyStore.getInstance(KeyStore.getDefaultType()).apply {
+            load(null, null)
+            setCertificateEntry("paired-phone", device)
+        }
+        return TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).apply { init(store) }
+    }
+
+    private const val KEY_ALIAS = "lockdown-host"
+    private const val PEER_HOST = "Device"
+    private const val PEER_PORT = 0
+    private val BEGIN_PRIVATE_KEY = "-----BEGIN PRIVATE KEY-----".toByteArray(StandardCharsets.US_ASCII)
+    private val END_PRIVATE_KEY = "-----END PRIVATE KEY-----".toByteArray(StandardCharsets.US_ASCII)
+}

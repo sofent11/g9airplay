@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Apple USBMUX, also checked on the live device by UsbLinkCheck. -->
+    <usb-device vendor-id="1452" class="255" subclass="254" protocol="2" />
+</resources>

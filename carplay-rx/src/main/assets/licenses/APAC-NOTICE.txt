@@ -1,0 +1,12 @@
+CarBridge 0.6.7 · 2026-12-20 · experimental wired music
+This build uses apac_decoder/include and apac_decoder/src from
+https://github.com/maxim-smirnov/mhi2-carplay-cluster/tree/58fb9582b60255a7921e8fc63baddc7c83112965/apac_decoder
+Copyright (c) 2026 LuKa (@LuKa_dev) and upstream contributors
+Upstream project license GNU GPL v3 or later. The text of GPL v3 is included in
+DiPlay-GPL-3.0.txt. File-level notices are preserved in the corresponding source.
+Upstream states that some decoder tables originate from a Pioneer implementation.
+The upstream license is not a representation of third-party rights.
+For private compatibility testing. No vehicle hooks or firmware binaries are included.
+
+CarBridge additions include Android NDK build, JNI wrapper, stereo fallback, buffered
+audio depacketization and integration with the CarPlay receiver and ICCOA sender.

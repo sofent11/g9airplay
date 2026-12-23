@@ -1,0 +1,108 @@
+import java.util.zip.ZipFile
+
+def fieldStore = rootProject.file('.signing/field.p12')
+def fieldPassword = rootProject.file('.signing/password')
+def localAuthAssets = (providers.environmentVariable('CARBRIDGE_AUTH_ASSETS_DIR')
+    .orElse(providers.environmentVariable('WHEELPLAY_AUTH_ASSETS_DIR'))
+    .orElse(providers.environmentVariable('DIPLAY_AUTH_ASSETS_DIR'))
+    .orNull?.with { file(it).canonicalFile })
+    ?: (rootProject.file('.local/auth-assets').exists() ? rootProject.file('.local/auth-assets').canonicalFile : null)
+
+android {
+    namespace 'dev.carbridge'
+    defaultConfig {
+        applicationId 'dev.carbridge.g9.m6'
+        targetSdk 36
+        versionCode 24
+        versionName '0.6.19-m6'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    buildFeatures { buildConfig true; viewBinding true }
+    if (localAuthAssets != null) {
+        sourceSets.main.assets.srcDir(localAuthAssets)
+    }
+    // Optional SDK emulator launcher, built only for process-lifecycle tests.
+    if (providers.gradleProperty('standaloneSender').isPresent()) {
+        sourceSets.debug {
+            java.srcDir rootProject.file('tools/simulator/standalone/src')
+            manifest.srcFile rootProject.file('tools/simulator/standalone/AndroidManifest.xml')
+        }
+    }
+    if (fieldStore.isFile() && fieldPassword.isFile()) {
+        signingConfigs {
+            field {
+                storeFile fieldStore
+                storePassword fieldPassword.text.trim()
+                keyAlias 'carbridge'
+                keyPassword storePassword
+            }
+        }
+        buildTypes {
+            debug { signingConfig signingConfigs.field }
+            release { signingConfig signingConfigs.field }
+        }
+    }
+}
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.bouncycastle:bcprov-jdk18on:1.79'
+    implementation project(':iccoa-tx')
+    implementation project(':carplay-rx')
+    implementation project(':demo-source')
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'org.bouncycastle:bcprov-jdk18on:1.79'
+}
+
+def credentialAssets = files(android.sourceSets.collect { source ->
+    source.assets.srcDirs.collect { dir ->
+        fileTree(dir) {
+            include '**/offline-mfi/**', '**/*.pk8', '**/*.p7b', '**/*.key',
+                '**/*.pem', '**/*.p12', '**/*.pfx', '**/*.jks', '**/*.keystore'
+        }
+    }
+})
+
+def rejectBundledCredentials = tasks.register('rejectBundledCredentials') {
+    group = 'verification'
+    description = 'Reject unexpected credential files in APK assets.'
+    inputs.files(credentialAssets)
+    doLast {
+        Set<File> allowed = localAuthAssets != null
+            ? ['identity.pk8', 'certificate.p7b'].collect { new File(localAuthAssets, "offline-mfi/$it").canonicalFile } as Set<File>
+            : Collections.emptySet()
+        if (!allowed.every { it.isFile() && it.length() > 0 }) {
+            throw new GradleException('Explicit local CarPlay authentication assets are incomplete')
+        }
+        def unexpected = credentialAssets.files.findAll { !(it.canonicalFile in allowed) }
+        if (!unexpected.isEmpty()) {
+            throw new GradleException("Unexpected credential files in APK assets: $unexpected")
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn(rejectBundledCredentials) }
+
+tasks.register('assembleProvisionedDebug') {
+    group = 'build'
+    description = 'Build Debug APK and verify locally provisioned offline-mfi authentication assets.'
+    dependsOn('assembleDebug')
+    doLast {
+        if (localAuthAssets == null) {
+            throw new GradleException('Set CARBRIDGE_AUTH_ASSETS_DIR (or WHEELPLAY_AUTH_ASSETS_DIR / DIPLAY_AUTH_ASSETS_DIR) or provide .local/auth-assets')
+        }
+        def apkFile = layout.buildDirectory.file('outputs/apk/debug/app-debug.apk').get().asFile
+        new ZipFile(apkFile).withCloseable { archive ->
+            ['identity.pk8', 'certificate.p7b'].each { name ->
+                def source = new File(localAuthAssets, "offline-mfi/$name")
+                def entry = archive.getEntry("assets/offline-mfi/$name")
+                if (!source.isFile() || entry == null) {
+                    throw new GradleException("Debug APK is missing provisioned asset offline-mfi/$name")
+                }
+                def packaged = archive.getInputStream(entry).withCloseable { it.bytes }
+                if (packaged.length == 0 || !Arrays.equals(packaged, source.bytes)) {
+                    throw new GradleException("Debug APK asset offline-mfi/$name does not match local provisioning")
+                }
+            }
+        }
+    }
+}

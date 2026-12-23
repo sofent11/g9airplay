@@ -1,0 +1,67 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="16dp">
+        <LinearLayout style="@style/Row">
+            <TextView style="@style/Flex" android:text="@string/rx_entry" android:textSize="23sp" />
+            <Button android:id="@+id/back" style="@style/Link" android:text="@string/rx_back" />
+        </LinearLayout>
+        <dev.carbridge.PreviewWindow android:id="@+id/window" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="#030B14"
+            android:contentDescription="@string/rx_touch">
+            <SurfaceView android:id="@+id/screen" android:layout_width="match_parent"
+                android:layout_height="match_parent" android:visibility="invisible" />
+            <LinearLayout android:id="@+id/blank" android:layout_width="match_parent"
+                android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
+                <TextView style="@style/Label" android:gravity="center" android:text="@string/rx_preview" />
+                <TextView style="@style/Body" android:layout_marginTop="6dp" android:gravity="center" android:text="@string/rx_empty" />
+            </LinearLayout>
+            <View android:id="@+id/point" android:layout_width="22dp" android:layout_height="22dp"
+                android:background="@drawable/touch_ring" android:visibility="invisible" />
+        </dev.carbridge.PreviewWindow>
+        <LinearLayout style="@style/Row" android:layout_marginTop="8dp">
+            <TextView android:id="@+id/status" style="@style/Flex" android:textSize="16sp" android:text="@string/rx_idle" />
+            <Switch android:id="@+id/audio" android:layout_width="wrap_content" android:layout_height="48dp"
+                android:switchPadding="8dp" android:text="@string/rx_audio" android:saveEnabled="false" />
+        </LinearLayout>
+        <TextView android:id="@+id/hint" style="@style/Body" android:text="@string/rx_info" />
+        <Button android:id="@+id/replay" style="@style/Action" android:text="@string/rx_replay" />
+        <Button android:id="@+id/usb" style="@style/Link" android:layout_width="match_parent" android:textAllCaps="false" android:text="@string/rx_usb" />
+        <LinearLayout android:id="@+id/certificatePanel" style="@style/Panel">
+            <Button android:id="@+id/checkUsb" style="@style/Link" android:layout_width="match_parent"
+                android:textAllCaps="false" android:text="@string/usb_check" />
+            <TextView android:id="@+id/usbFeedback" style="@style/Body" android:text="@string/usb_check_info"
+                android:accessibilityLiveRegion="polite" />
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#2B4359"
+                android:layout_marginVertical="14dp" />
+            <TextView style="@style/Heading" android:text="@string/accessory_title" />
+            <TextView android:id="@+id/pinStatus" style="@style/Body" android:layout_marginTop="6dp" />
+            <TextView android:id="@+id/pinFeedback" style="@style/Body" android:layout_marginTop="6dp"
+                android:textColor="#FFCB83" android:visibility="gone" android:accessibilityLiveRegion="polite" />
+            <LinearLayout style="@style/Row" android:gravity="center" android:layout_marginTop="4dp">
+                <Button android:id="@+id/importApk" style="@style/Link" android:layout_width="0dp"
+                    android:layout_weight="1" android:textAllCaps="false" android:text="@string/import_apk" />
+                <Button android:id="@+id/importFiles" style="@style/Link" android:layout_width="0dp"
+                    android:layout_weight="1" android:textAllCaps="false" android:text="@string/import_files" />
+            </LinearLayout>
+            <LinearLayout style="@style/Row" android:gravity="center">
+                <Button android:id="@+id/downloadDiplay" style="@style/Link" android:layout_width="0dp"
+                    android:layout_weight="1" android:textAllCaps="false" android:text="@string/download_diplay" />
+                <Button android:id="@+id/checkCredential" style="@style/Link" android:layout_width="0dp"
+                    android:layout_weight="1" android:text="@string/check_credential" />
+                <Button android:id="@+id/clearPin" style="@style/Link" android:text="@string/clear_pin" />
+            </LinearLayout>
+            <TextView style="@style/Body" android:layout_marginTop="4dp" android:textSize="12sp"
+                android:text="@string/accessory_storage" />
+        </LinearLayout>
+        <LinearLayout style="@style/Panel">
+            <LinearLayout style="@style/Row">
+                <TextView style="@style/Flex" android:text="@string/rx_metrics" />
+                <Button android:id="@+id/copy" style="@style/Link" android:text="@string/rx_copy" />
+            </LinearLayout>
+            <TextView android:id="@+id/stats" style="@style/Body" android:fontFamily="sans-serif"
+                android:textIsSelectable="true" android:text="@string/rx_waiting" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

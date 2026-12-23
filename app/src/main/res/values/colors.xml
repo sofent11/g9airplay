@@ -1,0 +1,9 @@
+<resources>
+    <color name="canvas">#08121C</color>
+    <color name="surface">#111F2D</color>
+    <color name="primary">#F1F6FA</color>
+    <color name="secondary">#A6BACB</color>
+    <color name="accent">#55E4CE</color>
+    <color name="divider">#243545</color>
+    <color name="warning">#FFCB83</color>
+</resources>
